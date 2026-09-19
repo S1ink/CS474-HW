@@ -44,6 +44,8 @@ def show_features(X, y, save=True):
             c=('red' if y > 0 else 'blue'),
             marker=('*' if y > 0 else '+')
         )
+    plt.xlabel('Symmetry')
+    plt.ylabel('Average Intensity')
     plt.savefig('train_features.png')
 
     ### END YOUR CODE
@@ -66,8 +68,19 @@ class Perceptron(object):
         """
         ### YOUR CODE HERE
 
-        # After implementation, assign your weights w to self as below:
-        # self.W = w
+        n_samples, n_features = X.shape
+        w = np.zeros(n_features)
+ 
+        for _ in range(self.max_iter):
+            done = True
+            for i in range(n_samples):
+                if np.sign(np.dot(w, X[i])) != y[i]:
+                    w = w + y[i] * X[i]
+                    done = False
+            if done:
+                break
+
+        self.W = w
         
         ### END YOUR CODE
         
@@ -95,7 +108,9 @@ class Perceptron(object):
         """
         ### YOUR CODE HERE
 
-
+        preds = np.sign(X.dot(self.W))
+        preds[(preds == 0)] = 1
+        return preds
 
         ### END YOUR CODE
 
@@ -111,7 +126,8 @@ class Perceptron(object):
         """
         ### YOUR CODE HERE
 
-
+        preds = self.predict(X)
+        return np.mean(preds == y)
 
         ### END YOUR CODE
 
@@ -133,7 +149,18 @@ def show_result(X, y, W):
     """
     ### YOUR CODE HERE
 
+    show_features(X, y, False)
 
+    x1_min, x1_max = X[:, 0].min(), X[:, 0].max()
+    x2_min, x2_max = X[:, 1].min(), X[:, 1].max()
+    x1_vals = np.array([x1_min, x1_max])
+    x2_vals = x1_vals * -(W[1] / W[2]) - W[0] / W[2]
+ 
+    plt.plot(x1_vals, x2_vals, 'g-')
+    plt.xlim(x1_min, x1_max)
+    plt.ylim(x2_min, x2_max)
+    plt.savefig('result.png')
+    plt.close()
 
     ### END YOUR CODE
 
