@@ -14,7 +14,12 @@ def svm_with_diff_c(train_label, train_data, test_label, test_data):
 
     ### YOUR CODE HERE
 
-
+    for C in [0.01, 0.1, 1, 2, 3, 5]:
+        clf = SVC(kernel='linear', C=C)
+        clf.fit(train_data, train_label)
+        pred = clf.predict(test_data)
+        correct = (pred == test_label)
+        print(f"C={C} -> {correct.sum() / correct.size}")
 
     ### END YOUR CODE
     
@@ -34,6 +39,12 @@ def svm_with_diff_kernel(train_label, train_data, test_label, test_data):
 
     ### YOUR CODE HERE
 
-
+    for K in ['linear', 'poly', 'rbf']:
+        for C in [0.01, 0.1, 1, 2, 3, 5]:
+            clf = SVC(kernel=K, C=C)
+            clf.fit(train_data, train_label)
+            pred = clf.predict(test_data)
+            correct = (pred == test_label)
+            print(f"K={K}, C={C} -> {correct.sum() / correct.size}")
 
     ### END YOUR CODE
