@@ -6,7 +6,7 @@ C_LIST = [0.01, 0.1, 1, 2, 3, 5]
 KERNELS = ['linear', 'poly', 'rbf']
 
 
-def _run(kernel, C, train_data, train_label, test_data, test_label):
+def run_svm(kernel, C, train_data, train_label, test_data, test_label):
     """Train one model on the full feature space and collect statistics."""
     clf = SVC(kernel=kernel, C=C)
     clf.fit(train_data, train_label)
@@ -21,7 +21,7 @@ def _run(kernel, C, train_data, train_label, test_data, test_label):
     }
 
 
-def _print_table(results, title):
+def print_table(results, title):
     print(f"\n=== {title} ===")
     print(f"{'kernel':<8}{'C':>6}{'train acc':>11}{'test acc':>10}{'#SV':>7}{'SV %':>8}  SV per class")
     for r in results:
@@ -29,7 +29,45 @@ def _print_table(results, title):
               f"{r['n_sv']:>7}{100 * r['n_sv'] / r['n_train']:>7.1f}%  {r['sv_per_class']}")
 
 
-def _plot_boundaries(train_data, train_label, settings, title, fname):
+def plot_c_accuracy(results):
+    fig, ax1 = plt.subplots(figsize=(7, 4.5))
+    ax1.plot(C_LIST, [r['train_acc'] for r in results], 'o--', label='train acc')
+    ax1.plot(C_LIST, [r['test_acc'] for r in results], 'o-', label='test acc')
+    ax1.set_xscale('log')
+    ax1.set_xlabel('C (log scale)')
+    ax1.set_ylabel('accuracy')
+    ax2 = ax1.twinx()
+    ax2.plot(C_LIST, [r['n_sv'] for r in results], 's-', color='tab:red', label='#SV')
+    ax2.set_ylabel('total support vectors', color='tab:red')
+    lines = ax1.get_legend_handles_labels()[0] + ax2.get_legend_handles_labels()[0]
+    ax1.legend(lines, [l.get_label() for l in lines], loc='center right')
+    ax1.set_title('Linear SVM: accuracy and #SV vs C')
+    fig.tight_layout()
+    fig.savefig('svm_c_summary.png', dpi=150)
+    plt.show()
+
+
+def plot_kernel_accuracy(results):
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4))
+    x = np.arange(len(KERNELS))
+    a1.bar(x - 0.2, [r['train_acc'] for r in results], 0.4, label='train acc')
+    a1.bar(x + 0.2, [r['test_acc'] for r in results], 0.4, label='test acc')
+    a1.set_xticks(x)
+    a1.set_xticklabels(KERNELS)
+    a1.set_ylabel('accuracy')
+    a1.legend()
+    a1.set_title('Accuracy by kernel')
+    a2.bar(x, [r['n_sv'] for r in results], color='tab:red')
+    a2.set_xticks(x)
+    a2.set_xticklabels(KERNELS)
+    a2.set_ylabel('total support vectors')
+    a2.set_title('#SV by kernel')
+    fig.tight_layout()
+    fig.savefig('svm_kernel_summary.png', dpi=150)
+    plt.show()
+
+
+def plot_boundaries(train_data, train_label, settings, title, fname):
     """
     Decision regions of the trained models in the original 2D feature space
     (symmetry and average intensity). The models are identical to the ones
@@ -79,30 +117,24 @@ def svm_with_diff_c(train_label, train_data, test_label, test_data):
 
     ### YOUR CODE HERE
 
-    results = [_run('linear', C, train_data, train_label, test_data, test_label)
-               for C in C_LIST]
-    _print_table(results, "(a) Linear kernel, varying C")
-
-    # Accuracy and number of support vectors against C
-    fig, ax1 = plt.subplots(figsize=(7, 4.5))
-    ax1.plot(C_LIST, [r['train_acc'] for r in results], 'o--', label='train acc')
-    ax1.plot(C_LIST, [r['test_acc'] for r in results], 'o-', label='test acc')
-    ax1.set_xscale('log')
-    ax1.set_xlabel('C (log scale)')
-    ax1.set_ylabel('accuracy')
-    ax2 = ax1.twinx()
-    ax2.plot(C_LIST, [r['n_sv'] for r in results], 's-', color='tab:red', label='#SV')
-    ax2.set_ylabel('total support vectors', color='tab:red')
-    lines = ax1.get_legend_handles_labels()[0] + ax2.get_legend_handles_labels()[0]
-    ax1.legend(lines, [l.get_label() for l in lines], loc='center right')
-    ax1.set_title('Linear SVM: accuracy and #SV vs C')
-    fig.tight_layout()
-    fig.savefig('svm_c_summary.png', dpi=150)
-    plt.show()
-
-    # What the classifiers look like (2D projection)
-    _plot_boundaries(train_data, train_label, [('linear', C) for C in C_LIST],
-                     'Linear SVM decision regions for different C', 'svm_c_boundaries.png')
+    results = [
+        run_svm(
+            'linear',
+            C,
+            train_data,
+            train_label,
+            test_data,
+            test_label
+        ) for C in C_LIST
+    ]
+    print_table(results, "SVM with different C-values")
+    plot_c_accuracy(results)
+    plot_boundaries(
+        train_data,
+        train_label,
+        [('linear', C) for C in C_LIST],
+        'Linear SVM decision regions for different C', 'svm_c_boundaries.png'
+    )
 
     ### END YOUR CODE
 
@@ -122,30 +154,23 @@ def svm_with_diff_kernel(train_label, train_data, test_label, test_data):
 
     ### YOUR CODE HERE
 
-    results = [_run(K, 1.0, train_data, train_label, test_data, test_label)
-               for K in KERNELS]  # C=1.0 is the SVC default
-    _print_table(results, "(b) Different kernels, default parameters")
-
-    # Bar chart: accuracy and #SV per kernel
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4))
-    x = np.arange(len(KERNELS))
-    a1.bar(x - 0.2, [r['train_acc'] for r in results], 0.4, label='train acc')
-    a1.bar(x + 0.2, [r['test_acc'] for r in results], 0.4, label='test acc')
-    a1.set_xticks(x)
-    a1.set_xticklabels(KERNELS)
-    a1.set_ylabel('accuracy')
-    a1.legend()
-    a1.set_title('Accuracy by kernel')
-    a2.bar(x, [r['n_sv'] for r in results], color='tab:red')
-    a2.set_xticks(x)
-    a2.set_xticklabels(KERNELS)
-    a2.set_ylabel('total support vectors')
-    a2.set_title('#SV by kernel')
-    fig.tight_layout()
-    fig.savefig('svm_kernel_summary.png', dpi=150)
-    plt.show()
-
-    _plot_boundaries(train_data, train_label, [(K, 1.0) for K in KERNELS],
-                     'Decision regions for different kernels', 'svm_kernel_boundaries.png')
+    results = [
+        run_svm(
+            K,
+            1.0,    # C=1.0 is the SVC default
+            train_data,
+            train_label,
+            test_data,
+            test_label
+        ) for K in KERNELS
+    ]
+    print_table(results, "SVM with different kernels")
+    plot_kernel_accuracy(results)
+    plot_boundaries(
+        train_data,
+        train_label,
+        [(K, 1.0) for K in KERNELS],
+        'Decision regions for different kernels', 'svm_kernel_boundaries.png'
+    )
 
     ### END YOUR CODE
