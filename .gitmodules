@@ -1,0 +1,3 @@
+[submodule "cs474-ml-project"]
+	path = cs474-ml-project
+	url = https://github.com/S1ink/cs474-ml-project
