@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{amsmath,amsthm,amssymb,multirow,paralist}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[]{algorithm2e}
+\usepackage{hyperref}
+\usepackage{tikz,forest}
+\usetikzlibrary{arrows.meta}
+
+\providecommand{\abs}[1]{\left\vert#1\right\vert}
+\providecommand{\norm}[1]{\left\Vert#1\right\Vert}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{COM S 4740/5740: Introduction to Machine Learning}\\Homework \#6}\\
+
+    \linethickness{1mm}\line(1,0){498}
+
+    \begin{enumerate}
+        \item Please put required code files and report into a
+              compressed file ``HW\#\_FirstName\_LastName.zip''
+        \item Unlimited number of submissions are
+              allowed on Canvas and the latest one will be graded.
+        \item {\color{red} No later submission is accepted.}
+        \item Please read and follow submission instructions. No exception
+              will be made to accommodate incorrectly submitted files/reports.
+        \item All students are required to typeset their reports using
+              latex. Overleaf
+              (\url{https://www.overleaf.com/learn/latex/Tutorials}) can be a
+              good start.
+    \end{enumerate}
+
+    \linethickness{1mm}\line(1,0){498}
+
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{enumerate}
+
+    \item (60 points) \textbf{Neural Network for Image
+    Recognition:} In this coding assignment, you will need to
+    complete the implementation of a neural network
+    (Fully-Connected Network for 4740 students and Convolutional
+    Neural Network for 5740 students) using PyTorch and apply the
+    network to the image recognition task on Cifar-10 (10-classes
+    classification). You will need to install the python packages
+    ``tqdm'' and ``pytorch''. Please read the installation guides
+    of PyTorch here (https://pytorch.org/get-started/locally/).
+    You are expected to implement your solution based on the
+    given codes. The only file you need to modify is the
+    ``solution.py'' file. You can test your solution by running
+    the ``main.py'' file.
+    
+    \begin{enumerate}
+    \item (30 points) Complete the class \emph{\textbf{Net()}}.
+    In particular, define operations in function
+    \emph{\textbf{\_\_init\_\_()}} and use them in function
+    \emph{\textbf{forward()}}. The input of
+    \emph{\textbf{forward()}} is an image.
+    
+    {\color{red} For 474 Students:} Please use
+    \emph{\textbf{ReLU}} function to activate the outputs of the
+    first two fully-connected layers. The sequential layers are:
+    \begin{align*}
+    &\text{Inputs} \to \\
+    &\text{Reshape to vector}\to \text{Fully-connected (512 out units)}\to \\
+    &\text{Fully-connected (512 out units)}\to \text{Fully-connected (n\_classes out units)}
+    \end{align*}
+
+    {\color{red} For 574 Students:}
+    The sub-sampling is implemented by using the max pooling. And
+    the kernel size for all the convolutional layers are $5\times
+    5$. Please use \emph{\textbf{ReLU}} function to activate the
+    outputs of convolutional layers and the first two
+    fully-connected layers. The sequential layers of the network are:
+    \begin{align*}
+    &\text{Inputs} \to \\
+    &\text{Convolution (6 out channels)} \to \text{Max Pooling} \to \\
+    &\text{Convolution (16 out channels)}\to \text{Max Pooling}\to\\
+    &\text{Reshape to vector}\to \text{Fully-connected (120 out units)}\to \\
+    &\text{Fully-connected (84 out units)}\to \text{Fully-connected (n\_classes out units)}
+    \end{align*}
+    
+    For this part, you are only allowed to use the APIs in
+    \emph{\textbf{torch.nn}}. Please refer to the PyTorch API
+    documents below for the usage of those APIs before you use
+    them: \\
+    https://pytorch.org/docs/stable/nn.html.
+
+    Run the model by ``\emph{\textbf{python main.py}}'' and
+    report the testing performance as well as a short analysis of
+    the results.
+
+
+    \item (15 points) Tune the hyperparameter of batch in ``\emph{\textbf{solution.py}}''. Please try 8, 16, 32, and 64. Run the model by
+    ``\emph{\textbf{python main.py}}'' and report the testing
+    performances as well as a short analysis of the results.
+
+
+    \item (15 points) Tune the hyperparameter of learning rate (lr) in ``\emph{\textbf{solution.py}}''. Please try 0.01, 0.001, 0.0001, and 0.00001. 
+    Run the model by ``\emph{\textbf{python main.py}}'' and
+    report the testing performances as well as a short analysis of
+    the results.
+
+    
+    \end{enumerate}
+\end{enumerate}
+
+\end{document}
