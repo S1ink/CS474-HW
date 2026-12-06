@@ -21,7 +21,7 @@ Per-epoch: e0: loss 1.681 / train 40.3% / test 44.3%, e1: loss 1.507 / train 46.
 
 ![Batch-size sweep](batch_sweep.png)
 
-## Learning-rate sweep
+## Learning-rate sweep (best batch size)
 
 | Run | Batch | LR | Final test acc | Best test acc (epoch) | Final train acc | Final train loss | Time (s) |
 |---|---|---|---|---|---|---|---|
@@ -30,4 +30,15 @@ Per-epoch: e0: loss 1.681 / train 40.3% / test 44.3%, e1: loss 1.507 / train 46.
 | lr=0.0001 | 64 | 0.0001 | **41.75%** | 41.75% (19) | 41.37% | 1.670 | 10.0 |
 | lr=1e-05 | 64 | 1e-05 | **26.12%** | 26.12% (19) | 25.49% | 2.177 | 10.1 |
 
-![Learning-rate sweep](lr_sweep.png)
+![Learning-rate sweep (best batch size)](lr_sweep.png)
+
+## Learning-rate sweep (batch 16)
+
+| Run | Batch | LR | Final test acc | Best test acc (epoch) | Final train acc | Final train loss | Time (s) |
+|---|---|---|---|---|---|---|---|
+| lr=0.01 | 16 | 0.01 | **48.22%** | 50.28% (7) | 71.47% | 0.875 | 43.7 |
+| lr=0.001 | 16 | 0.001 | **53.48%** | 55.18% (14) | 84.83% | 0.437 | 42.5 |
+| lr=0.0001 | 16 | 0.0001 | **51.85%** | 51.85% (19) | 54.65% | 1.301 | 42.1 |
+| lr=1e-05 | 16 | 1e-05 | **34.05%** | 34.05% (19) | 33.61% | 1.885 | 41.9 |
+
+![Learning-rate sweep (batch 16)](lr_batch16_sweep.png)

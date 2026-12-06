@@ -146,7 +146,8 @@ def main():
             lr_batch = max(sweep.values(), key=lambda r: r['final_test_acc'])['batch'] \
                 if sweep else d.batch
         for lr in LRS:
-            go('lr', f'lr={lr:g}', lr_batch, lr)
+            # an explicit --lr-batch is saved as its own group so it doesn't overwrite the tuned sweep
+            go('lr' if cli.lr_batch is None else f'lr_batch{lr_batch}', f'lr={lr:g}', lr_batch, lr)
 
     import summarize
     summarize.main()

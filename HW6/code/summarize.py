@@ -60,8 +60,11 @@ def main():
     results = json.load(open(f'{OUT}/results.json'))
     md = ['# HW6 MLP results\n', 'Test accuracy is measured after the final epoch (as main.py does). '
           '"Best" is the highest test accuracy seen at any epoch.\n']
-    for group, title in [('default', 'Default parameters'), ('batch', 'Batch-size sweep'),
-                         ('lr', 'Learning-rate sweep')]:
+    groups = [('default', 'Default parameters'), ('batch', 'Batch-size sweep'),
+              ('lr', 'Learning-rate sweep (best batch size)')]
+    groups += [(g, f'Learning-rate sweep (batch {g[len("lr_batch"):]})')
+               for g in results if g.startswith('lr_batch')]
+    for group, title in groups:
         if group not in results:
             continue
         rows = list(results[group].values())
